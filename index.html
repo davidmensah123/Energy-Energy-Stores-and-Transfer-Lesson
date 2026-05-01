@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Stores and Transfers - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fdf2f8;
+            color: #1e293b;
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-action {
+            background-color: #db2777;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 11pt;
+        }
+
+        .btn-action:hover {
+            background-color: #be185d;
+            transform: translateY(-2px);
+        }
+
+        .input-text {
+            border-bottom: 2px solid #fbcfe8;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-weight: 600;
+            color: #9d174d;
+            padding: 4px 5px;
+            font-size: 12pt;
+        }
+
+        .feedback-note {
+            display: none;
+            font-size: 11pt;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff1f2;
+            border-left: 4px solid #db2777;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 1.8rem !important; color: #831843; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        /* Newton's Cradle Animation */
+        @keyframes swing-left {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(30deg); }
+            50% { transform: rotate(0deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes swing-right {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-30deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .ball-left { transform-origin: top; animation: swing-left 2s infinite ease-in-out; }
+        .ball-right { transform-origin: top; animation: swing-right 2s infinite ease-in-out; }
+
+        .store-pill {
+            background: #fdf2f8;
+            border: 2px solid #f9a8d4;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .store-pill:hover { background: #fce7f3; transform: scale(1.05); }
+        .store-pill.active { background: #db2777; color: white; border-color: #be185d; }
+
+        .pathway-box {
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="font-extrabold text-pink-900 mb-2 tracking-tighter uppercase">Energy Stores & Transfers</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-pink-600">
+                <span>Conservation</span> • <span>Shift</span> • <span>Pathways</span> • <span>Dissipated</span>
+            </div>
+        </header>
+
+        <!-- Section 1: Conservation of Energy -->
+        <section class="card border-l-8 border-pink-500">
+            <h2 class="font-bold mb-4 underline decoration-pink-100 underline-offset-8">1. Law of Conservation of Energy</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4 text-sm">
+                    <p class="font-bold text-lg italic">"Energy cannot be created or destroyed, only transferred from one form to another."</p>
+                    <ul class="space-y-2 list-disc list-inside">
+                        <li>Total input energy = Total output energy.</li>
+                        <li>Energy "lost" is actually <b>dissipated</b> (spread out) to the surroundings, usually as heat.</li>
+                    </ul>
+                    <div class="p-5 bg-pink-50 rounded-2xl border border-pink-100">
+                        <h4 class="text-pink-800 text-xs uppercase mb-3">Check your understanding:</h4>
+                        <p class="mb-2">A filament bulb takes in 1000J of electrical energy. It gives off 600J of light energy.</p>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs uppercase text-slate-500">How much energy was wasted as heat?</label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="cons-q1" class="input-text !w-32" placeholder="Value in J">
+                                    <button onclick="checkCons()" class="btn-action !py-1 text-xs">Check</button>
+                                </div>
+                            </div>
+                            <div id="cons-fb" class="feedback-note"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-100 p-8 rounded-3xl flex flex-col items-center shadow-inner h-64 justify-center">
+                    <h4 class="text-pink-900 text-[10px] uppercase mb-10 tracking-widest">Energy in Equilibrium</h4>
+                    <svg viewBox="0 0 200 100" class="w-full h-auto">
+                        <!-- Newton's Cradle -->
+                        <line x1="40" y1="10" x2="160" y2="10" stroke="#475569" stroke-width="4"/>
+                        <g class="ball-left">
+                            <line x1="60" y1="10" x2="60" y2="70" stroke="#94a3b8" stroke-width="1"/>
+                            <circle cx="60" cy="70" r="10" fill="#db2777"/>
+                        </g>
+                        <g>
+                            <line x1="80" y1="10" x2="80" y2="70" stroke="#94a3b8" stroke-width="1"/><circle cx="80" cy="70" r="10" fill="#f472b6"/>
+                            <line x1="100" y1="10" x2="100" y2="70" stroke="#94a3b8" stroke-width="1"/><circle cx="100" cy="70" r="10" fill="#f472b6"/>
+                            <line x1="120" y1="10" x2="120" y2="70" stroke="#94a3b8" stroke-width="1"/><circle cx="120" cy="70" r="10" fill="#f472b6"/>
+                        </g>
+                        <g class="ball-right">
+                            <line x1="140" y1="10" x2="140" y2="70" stroke="#94a3b8" stroke-width="1"/>
+                            <circle cx="140" cy="70" r="10" fill="#db2777"/>
+                        </g>
+                    </svg>
+                    <p class="text-[8pt] text-slate-500 mt-6 text-center italic">Energy shifts between Kinetic and Gravitational Potential stores.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The 8 Energy Stores -->
+        <section class="card border-t-8 border-pink-400">
+            <h2 class="font-bold mb-4 underline decoration-pink-100 underline-offset-8">2. The 8 Energy Stores</h2>
+            <p class="text-sm mb-6">Click a store to see its description and a real-world example.</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="stores-grid">
+                <!-- Injected by JS -->
+            </div>
+            <div id="store-detail" class="mt-6 p-6 bg-pink-900 text-white rounded-2xl min-h-[120px] flex items-center justify-center text-center italic text-sm transition-all duration-500 shadow-xl border-4 border-pink-700">
+                Select an energy store above to learn more...
+            </div>
+        </section>
+
+        <!-- Section 3: Energy Shift & Pathways -->
+        <section class="card border-l-8 border-pink-800">
+            <h2 class="font-bold mb-4 underline decoration-pink-100 underline-offset-8">3. Transfers and Pathways</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4 text-sm">
+                    <p>Energy moves from <b>Store 1</b> to <b>Store 2</b> through four main pathways:</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="pathway-box">
+                            <h4 class="text-pink-700 text-xs">Mechanical</h4>
+                            <p class="text-[10pt]">By a force moving an object.</p>
+                        </div>
+                        <div class="pathway-box">
+                            <h4 class="text-pink-700 text-xs">Electrical</h4>
+                            <p class="text-[10pt]">By moving charges in a circuit.</p>
+                        </div>
+                        <div class="pathway-box">
+                            <h4 class="text-pink-700 text-xs">Heating</h4>
+                            <p class="text-[10pt]">Due to temperature differences.</p>
+                        </div>
+                        <div class="pathway-box">
+                            <h4 class="text-pink-700 text-xs">Radiation</h4>
+                            <p class="text-[10pt]">By light waves or sound waves.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border-4 border-pink-100 flex flex-col items-center">
+                    <h4 class="text-pink-900 text-[10px] uppercase mb-8 tracking-widest">Transfer Schematic</h4>
+                    <svg viewBox="0 0 300 120" class="w-full h-auto">
+                        <rect x="10" y="30" width="80" height="40" rx="10" fill="#db2777"/><text x="50" y="55" text-anchor="middle" fill="white" font-size="8" font-weight="bold">STORE 1</text>
+                        <path d="M 95 50 H 200" stroke="#f472b6" stroke-width="4" stroke-dasharray="8" marker-end="url(#arrowhead)"/>
+                        <text x="147.5" y="40" text-anchor="middle" fill="#831843" font-size="10" font-weight="bold" class="uppercase">Pathway</text>
+                        <rect x="210" y="30" width="80" height="40" rx="10" fill="#be185d"/><text x="250" y="55" text-anchor="middle" fill="white" font-size="8" font-weight="bold">STORE 2</text>
+                        
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#f472b6" />
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Analysis Lab -->
+        <section class="card border-t-8 border-pink-900">
+            <h2 class="font-bold mb-4 underline decoration-pink-100 underline-offset-8">4. Analysis Lab: Energy Shifts</h2>
+            <p class="text-sm mb-6 italic">Describe the shift between the energy stores and the pathways for these scenarios.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Case 1 -->
+                <div class="bg-slate-50 p-6 rounded-2xl border flex flex-col items-center">
+                    <span class="text-3xl mb-2">🔦</span>
+                    <h4 class="text-pink-800 text-sm">Wind-up Torch</h4>
+                    <div class="text-[9pt] mt-3 space-y-2 w-full">
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>Start Store:</span><select id="case1-s" class="text-pink-600 font-bold bg-transparent outline-none"><option value="">?</option><option value="kinetic">Kinetic</option><option value="chemical">Chemical</option></select></div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>Pathway:</span><span class="text-slate-400">Mechanical/Electrical</span></div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>End Store:</span><select id="case1-e" class="text-pink-600 font-bold bg-transparent outline-none"><option value="">?</option><option value="light">Light (Radiation)</option><option value="thermal">Thermal</option></select></div>
+                    </div>
+                </div>
+                <!-- Case 2 -->
+                <div class="bg-slate-50 p-6 rounded-2xl border flex flex-col items-center">
+                    <span class="text-3xl mb-2">🔥</span>
+                    <h4 class="text-pink-800 text-sm">Bonfire</h4>
+                    <div class="text-[9pt] mt-3 space-y-2 w-full">
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>Start Store:</span><select id="case2-s" class="text-pink-600 font-bold bg-transparent outline-none"><option value="">?</option><option value="thermal">Thermal</option><option value="chemical">Chemical</option></select></div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>Pathway:</span><span class="text-slate-400">Heating/Radiation</span></div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded"><span>End Store:</span><select id="case2-e" class="text-pink-600 font-bold bg-transparent outline-none"><option value="">?</option><option value="thermal">Thermal</option><option value="kinetic">Kinetic</option></select></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-8">
+                <button onclick="checkAnalysis()" class="btn-action">Verify Analysis</button>
+                <div id="analysis-fb" class="mt-4 font-bold text-sm h-6"></div>
+            </div>
+        </section>
+
+        <!-- Plenary -->
+        <section class="card bg-pink-900 text-white shadow-2xl">
+            <h2 class="text-pink-300 font-extrabold mb-8 text-center uppercase tracking-tighter text-3xl">Plenary Assessment</h2>
+            <div id="plenary-container" class="space-y-6 text-sm leading-loose">
+                <p>Temperature is the measure of the total <select id="p1" class="bg-pink-800 border-pink-700 rounded p-1 outline-none"><option value="">...</option><option value="kinetic">Kinetic</option><option value="potential">Potential</option></select> energy of the particles. It is measured using a <select id="p2" class="bg-pink-800 border-pink-700 rounded p-1 outline-none"><option value="">...</option><option value="thermometer">Thermometer</option><option value="barometer">Barometer</option></select>.</p>
+                
+                <p>The total kinetic energy and the energy stored in the <select id="p3" class="bg-pink-800 border-pink-700 rounded p-1 outline-none"><option value="">...</option><option value="bonds">Bonds</option><option value="air">Air</option></select> between particles is the <select id="p4" class="bg-pink-800 border-pink-700 rounded p-1 outline-none"><option value="">...</option><option value="internal">Internal</option><option value="external">External</option></select> energy.</p>
+                
+                <p>Heat travels from hot to cold until objects are at the same temperature, known as thermal <select id="p5" class="bg-pink-800 border-pink-700 rounded p-1 outline-none"><option value="">...</option><option value="equilibrium">Equilibrium</option><option value="stagnation">Stagnation</option></select>.</p>
+            </div>
+            <div class="text-center mt-10">
+                <button onclick="checkPlenary()" class="btn-action !bg-white !text-pink-900 px-16 py-4 text-xl font-extrabold uppercase hover:bg-pink-50 shadow-xl">Submit Plenary</button>
+                <div id="plenary-result" class="mt-6 text-2xl font-bold text-pink-300 h-10"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-12 text-center text-slate-500 text-xs uppercase tracking-widest border-t mt-10">
+        <p>© 2026 Science Mastery Series • Energy Module 3 • Stores and Transfers</p>
+    </footer>
+
+    <script>
+        // --- Conservation Logic ---
+        function checkCons() {
+            const val = parseInt(document.getElementById('cons-q1').value);
+            const fb = document.getElementById('cons-fb');
+            fb.style.display = 'block';
+            if(val === 400) {
+                fb.innerHTML = '<span class="text-green-600 font-bold">✓ Correct!</span> 1000J Input - 600J Useful Light = 400J Wasted Heat. Conservation is obeyed!';
+            } else {
+                fb.innerHTML = '<span class="text-red-500 font-bold">Incorrect.</span> Remember: Input (1000) = Useful (600) + Wasted (?)';
+            }
+        }
+
+        // --- Stores Data ---
+        const storesData = [
+            { name: "Gravitational Potential", desc: "Energy stored when an object is at a height.", example: "A book on a high shelf." },
+            { name: "Kinetic", desc: "Energy stored when an object is moving.", example: "A racing car on a track." },
+            { name: "Elastic Potential", desc: "Energy stored when an object is stretched or compressed.", example: "A stretched rubber band or a squashed spring." },
+            { name: "Chemical Potential", desc: "Energy stored in the bonds between atoms.", example: "Food, fuel, and batteries." },
+            { name: "Magnetic", desc: "Energy stored in a magnetic field.", example: "Two magnets attracting or repelling." },
+            { name: "Thermal", desc: "Energy stored when the particles in an object vibrate.", example: "A hot cup of coffee." },
+            { name: "Nuclear", desc: "Energy stored in the nucleus of an atom.", example: "Uranium fuel in a power station." },
+            { name: "Electrostatic", desc: "Energy stored by a charge in an electric field.", example: "A charged balloon sticking to a wall." }
+        ];
+
+        function initStores() {
+            const grid = document.getElementById('stores-grid');
+            storesData.forEach((store, i) => {
+                const div = document.createElement('div');
+                div.className = 'store-pill text-[10pt] font-bold';
+                div.innerText = store.name;
+                div.onclick = () => {
+                    document.querySelectorAll('.store-pill').forEach(p => p.classList.remove('active'));
+                    div.classList.add('active');
+                    const detail = document.getElementById('store-detail');
+                    detail.innerHTML = `<strong>${store.name}:</strong> ${store.desc}<br><small class="mt-2 block text-pink-200">Example: ${store.example}</small>`;
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        // --- Analysis Check ---
+        function checkAnalysis() {
+            const answers = {
+                'case1-s': 'kinetic', 'case1-e': 'light',
+                'case2-s': 'chemical', 'case2-e': 'thermal'
+            };
+            let score = 0;
+            for(let id in answers) {
+                if(document.getElementById(id).value === answers[id]) score++;
+            }
+            const fb = document.getElementById('analysis-fb');
+            if(score === 4) {
+                fb.innerText = "✓ Perfectly analyzed!";
+                fb.style.color = "#10b981";
+            } else {
+                fb.innerText = `You have ${score}/4 correct stores. Check your shifts!`;
+                fb.style.color = "#ef4444";
+            }
+        }
+
+        // --- Plenary Logic ---
+        function checkPlenary() {
+            const sol = { p1: 'kinetic', p2: 'thermometer', p3: 'bonds', p4: 'internal', p5: 'equilibrium' };
+            let score = 0;
+            for(let key in sol) {
+                const el = document.getElementById(key);
+                if(el.value === sol[key]) {
+                    score++;
+                    el.style.color = "#6ee7b7";
+                } else {
+                    el.style.color = "#fca5a5";
+                }
+            }
+            document.getElementById('plenary-result').innerText = `Final Score: ${score}/5`;
+        }
+
+        window.onload = () => {
+            initStores();
+        };
+    </script>
+</body>
+</html>
